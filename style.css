@@ -1,0 +1,96 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f6f6f4;
+  --field: #fff;
+  --text: #1c1c1e;
+  --muted: #6b6b70;
+  --line: #c9c9ce;
+  --accent: #0a63c9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618;
+    --field: #222226;
+    --text: #f2f2f4;
+    --muted: #a0a0a8;
+    --line: #45454c;
+    --accent: #2f7fe0;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px max(16px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+h1 { margin: 0 0 16px; font-size: 1.5rem; }
+
+textarea {
+  display: block;
+  width: 100%;
+  margin: 4px 0 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: inherit;
+  font: inherit; /* 16px 이상이어야 iOS가 포커스 때 확대하지 않음 */
+  resize: vertical;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0 0 12px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+input[type="radio"] { width: 20px; height: 20px; margin: 0; }
+
+.actions { display: flex; gap: 12px; }
+
+button {
+  min-width: 112px;
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+}
+
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+button:disabled { opacity: 0.4; }
+
+#notice { min-height: 1.5em; margin: 12px 0; font-weight: 600; }
+
+.privacy { color: var(--muted); font-size: 0.85rem; }
