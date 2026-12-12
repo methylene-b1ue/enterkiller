@@ -89,9 +89,15 @@ const fileNotice = $('file-notice');
 const saveLink = $('save');
 // 변환 중에 파일이나 모드가 바뀌면 늦게 도착한 결과를 버리기 위한 번호
 let generation = 0;
+let converted = null; // 저장할 결과 File
+
+// 홈 화면에서 연 앱은 iOS에서 내려받기 화면에 갇힐 수 있어 공유 창으로 저장한다.
+const isStandalone = () =>
+  matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
 function resetFileResult() {
   generation += 1;
+  converted = null;
   if (saveLink.href) URL.revokeObjectURL(saveLink.href);
   saveLink.removeAttribute('href');
   saveLink.hidden = true;
@@ -139,14 +145,32 @@ $('convert-file').addEventListener('click', async () => {
     const source = new Uint8Array(await file.arrayBuffer());
     const { bytes, report } = await convertDocx(source, mode);
     if (run !== generation) return;
-    saveLink.href = URL.createObjectURL(new Blob([bytes], { type: DOCX_TYPE }));
-    saveLink.download = outputName(file.name);
+    converted = new File([bytes], outputName(file.name), { type: DOCX_TYPE });
+    saveLink.href = URL.createObjectURL(converted);
+    saveLink.download = converted.name;
     saveLink.hidden = false;
     say(describe(report, mode));
   } catch (error) {
     if (run !== generation) return;
     if (!(error instanceof DocxError)) console.error(error);
     say(`오류: ${error instanceof DocxError ? error.message : '파일을 변환하지 못했습니다.'}`);
+  }
+});
+
+saveLink.addEventListener('click', async (event) => {
+  if (!isStandalone() || !converted) return; // 브라우저에서는 링크의 내려받기를 그대로 쓴다.
+  event.preventDefault();
+  const data = { files: [converted] };
+  if (!navigator.canShare?.(data)) {
+    fileNotice.textContent = '홈 화면 앱에서는 저장할 수 없습니다. Safari에서 열어 저장하세요.';
+    return;
+  }
+  try {
+    await navigator.share(data);
+  } catch (error) {
+    if (error.name === 'AbortError') return; // 사용자가 공유 창을 닫음
+    console.error(error);
+    fileNotice.textContent = '저장하지 못했습니다. Safari에서 열어 저장하세요.';
   }
 });
 
@@ -166,3 +190,9 @@ for (const radio of modeInputs) {
     resetFileResult();
   });
 }
+
+// ---------- 오프라인 ----------
+
+navigator.serviceWorker
+  ?.register('./sw.js', { updateViaCache: 'none' })
+  .catch((error) => console.error(error));
