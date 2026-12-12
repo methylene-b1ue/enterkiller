@@ -26,12 +26,15 @@
   - 버튼 동작, 알림, 복사와 대체 복사 경로, 키보드 붙여넣기
   - 페이지 로딩 후 네트워크 요청 없음, 저장소·쿠키 기록 없음, 외부 요청 차단
   - 폭 375px와 1180px에서 가로 넘침 없음
+- 배포 주소 https://methylene-b1ue.github.io/enterkiller/ 열림, 문단 유지 변환 1건 확인 (클라우드 Chromium)
+
+## 배포
+- `main` 브랜치의 루트를 GitHub Pages로 게시. `main`에 올리면 다시 게시됨
 
 ## 못 한 것 (미확인)
 - 아이패드 Safari 실기기 동작 전부 (붙여넣기, 복사, 화면 배치)
 - 맥 Safari 동작 (WebKit 브라우저가 작업 환경에 없음)
 - 실제 docx에서 복사한 글의 줄바꿈 형태, 특히 문단 사이에 빈 줄이 있는지
-- GitHub Pages 배포 (파일은 main에 올림, Pages 설정 전)
 
 ## 알아둘 점
 - GitHub Free의 Pages는 공개 저장소가 필요함. 코드와 이 문서가 공개됨
