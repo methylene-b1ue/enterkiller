@@ -16,15 +16,16 @@
   <main>
     <h1>엔터킬러</h1>
 
-    <label for="input">붙여넣을 글</label>
-    <textarea id="input" rows="10" placeholder="여기에 붙여넣으세요"
-              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
-
     <fieldset>
       <legend>모드</legend>
       <label><input type="radio" name="mode" value="paragraph" autocomplete="off"> 문단 유지</label>
       <label><input type="radio" name="mode" value="single" autocomplete="off"> 한 덩어리</label>
     </fieldset>
+
+    <h2>붙여넣기</h2>
+    <label for="input">붙여넣을 글</label>
+    <textarea id="input" rows="10" placeholder="여기에 붙여넣으세요"
+              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
 
     <div class="actions">
       <button type="button" id="convert" class="primary">변환</button>
@@ -40,7 +41,19 @@
       <button type="button" id="copy" disabled>복사</button>
     </div>
 
-    <p class="privacy">글은 이 브라우저 안에서만 처리되며 저장하거나 전송하지 않습니다.</p>
+    <section aria-labelledby="docx-title">
+      <h2 id="docx-title">docx 파일</h2>
+      <label for="file">파일 선택 (.docx)</label>
+      <input id="file" type="file" autocomplete="off"
+             accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+      <div class="actions">
+        <button type="button" id="convert-file" class="primary">docx 변환</button>
+        <a id="save" class="button" hidden>저장</a>
+      </div>
+      <p id="file-notice" role="status"></p>
+    </section>
+
+    <p class="privacy">글과 파일은 이 브라우저 안에서만 처리되며 저장하거나 전송하지 않습니다.</p>
     <noscript><p>JavaScript를 켜야 동작합니다.</p></noscript>
   </main>
 </body>

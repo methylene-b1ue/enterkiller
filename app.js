@@ -1,5 +1,6 @@
 // 화면 동작. 변환 규칙은 convert.js에만 둔다.
 import { convert, MODES } from './convert.js';
+import { convertDocx, DocxError, outputName } from './docx.js';
 
 const $ = (id) => document.getElementById(id);
 const input = $('input');
@@ -70,11 +71,98 @@ copyButton.addEventListener('click', async () => {
   );
 });
 
+// ---------- docx 파일 ----------
+
+const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const PRESERVED_LABELS = {
+  footnote: '각주·미주가 있는 문단',
+  tracked: '변경 내용 추적이 있는 부분',
+  textbox: '텍스트 상자가 있는 부분',
+  floating: '떠 있는 그림·도형이 있는 부분',
+  field: '여러 문단에 걸친 필드(목차 등)',
+  contentControl: '콘텐츠 컨트롤',
+};
+
+const fileInput = $('file');
+const fileNotice = $('file-notice');
+const saveLink = $('save');
+// 변환 중에 파일이나 모드가 바뀌면 늦게 도착한 결과를 버리기 위한 번호
+let generation = 0;
+
+function resetFileResult() {
+  generation += 1;
+  if (saveLink.href) URL.revokeObjectURL(saveLink.href);
+  saveLink.removeAttribute('href');
+  saveLink.hidden = true;
+  fileNotice.textContent = '';
+}
+
+function describe(report, mode) {
+  const lines = [];
+  if (!report.changed) lines.push('합칠 문단이 없어 내용은 원본과 같습니다.');
+  else {
+    lines.push('변환했습니다. 저장을 누르세요.');
+    if (report.mergedInto > 0) {
+      lines.push(`본문 문단 ${report.mergedFrom}개를 ${report.mergedInto}개로 합쳤습니다.`);
+    }
+    if (report.breaks > 0) lines.push(`수동 줄바꿈 ${report.breaks}개를 이었습니다.`);
+  }
+  if (mode === MODES.PARAGRAPH && report.mergedInto > 0 && report.emptyParagraphs === 0) {
+    lines.push('빈 문단이 없어, 이어진 본문 문단은 모두 하나로 합쳤습니다.');
+  }
+  const preserved = Object.entries(report.preserved)
+    .map(([key, count]) => `${PRESERVED_LABELS[key] ?? key} ${count}곳`);
+  if (preserved.length) lines.push(`그대로 둔 부분: ${preserved.join(', ')}`);
+  return lines.join('\n');
+}
+
+$('convert-file').addEventListener('click', async () => {
+  resetFileResult();
+  const run = generation;
+  const say = (message) => {
+    fileNotice.textContent = message;
+  };
+
+  const file = fileInput.files[0];
+  const mode = selectedMode();
+  if (!file) return say('docx 파일을 먼저 고르세요.');
+  if (!mode) return say('모드를 먼저 고르세요. (화면 위쪽)');
+  if (!/\.docx$/i.test(file.name)) return say('오류: .docx 파일만 변환할 수 있습니다.');
+  if (file.size > MAX_FILE_SIZE) return say('오류: 50MB보다 큰 파일은 지원하지 않습니다.');
+  if (!('DecompressionStream' in window)) {
+    return say('오류: 이 브라우저는 지원하지 않습니다. iPadOS나 Safari를 업데이트하세요.');
+  }
+
+  say('변환 중…');
+  try {
+    const source = new Uint8Array(await file.arrayBuffer());
+    const { bytes, report } = await convertDocx(source, mode);
+    if (run !== generation) return;
+    saveLink.href = URL.createObjectURL(new Blob([bytes], { type: DOCX_TYPE }));
+    saveLink.download = outputName(file.name);
+    saveLink.hidden = false;
+    say(describe(report, mode));
+  } catch (error) {
+    if (run !== generation) return;
+    if (!(error instanceof DocxError)) console.error(error);
+    say(`오류: ${error instanceof DocxError ? error.message : '파일을 변환하지 못했습니다.'}`);
+  }
+});
+
 $('clear').addEventListener('click', () => {
   input.value = '';
+  fileInput.value = '';
   for (const radio of modeInputs) radio.checked = false;
   resetResult();
+  resetFileResult();
 });
 
 input.addEventListener('input', resetResult);
-for (const radio of modeInputs) radio.addEventListener('change', resetResult);
+fileInput.addEventListener('change', resetFileResult);
+for (const radio of modeInputs) {
+  radio.addEventListener('change', () => {
+    resetResult();
+    resetFileResult();
+  });
+}

@@ -36,6 +36,17 @@ main {
 }
 
 h1 { margin: 0 0 16px; font-size: 1.5rem; }
+h2 { margin: 16px 0 8px; font-size: 1.15rem; }
+
+section { margin-top: 24px; border-top: 1px solid var(--line); }
+
+input[type="file"] {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 4px 0 12px;
+  font: inherit;
+}
 
 textarea {
   display: block;
@@ -71,7 +82,8 @@ input[type="radio"] { width: 20px; height: 20px; margin: 0; }
 
 .actions { display: flex; gap: 12px; }
 
-button {
+button,
+.button {
   min-width: 112px;
   min-height: 44px;
   padding: 8px 20px;
@@ -83,6 +95,15 @@ button {
   touch-action: manipulation;
 }
 
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.button[hidden] { display: none; }
+
 button.primary {
   border-color: var(--accent);
   background: var(--accent);
@@ -91,6 +112,7 @@ button.primary {
 
 button:disabled { opacity: 0.4; }
 
-#notice { min-height: 1.5em; margin: 12px 0; font-weight: 600; }
+#notice,
+#file-notice { min-height: 1.5em; margin: 12px 0; font-weight: 600; white-space: pre-line; }
 
 .privacy { color: var(--muted); font-size: 0.85rem; }
