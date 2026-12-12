@@ -1,7 +1,7 @@
 // 줄바꿈 잇기 변환 로직. DOM에 의존하지 않는 순수 함수만 둔다.
 
 export const MODES = Object.freeze({
-  PARAGRAPH: 'paragraph', // 빈 줄을 문단 경계로 유지
+  PARAGRAPH: 'paragraph', // 빈 줄을 문단 경계로 보고, 빈 줄 개수를 유지
   SINGLE: 'single', // 모든 줄바꿈을 잇기
 });
 
@@ -25,7 +25,10 @@ export function convert(input, mode) {
   }
 
   const paragraphs = [];
+  // gaps[i]: paragraphs[i]와 paragraphs[i + 1] 사이에 있던 빈 줄 수
+  const gaps = [];
   let current = [];
+  let blankLines = 0;
   const flush = () => {
     if (current.length > 0) paragraphs.push(current.join(' '));
     current = [];
@@ -33,13 +36,28 @@ export function convert(input, mode) {
 
   for (const rawLine of input.split(LINE_BREAK)) {
     const line = rawLine.trim();
-    if (line === '') flush();
-    else current.push(line);
+    if (line === '') {
+      flush();
+      blankLines += 1;
+      continue;
+    }
+    // 첫 문단 앞의 빈 줄은 gaps에 넣지 않고, 마지막 문단 뒤의 것은 기록되지 않는다.
+    if (blankLines > 0 && paragraphs.length > 0) gaps.push(blankLines);
+    blankLines = 0;
+    current.push(line);
   }
   flush();
 
+  // 빈 줄 n개는 줄바꿈 n + 1개다.
+  const text =
+    mode === MODES.PARAGRAPH
+      ? paragraphs
+          .map((p, i) => (i === 0 ? p : '\n'.repeat(gaps[i - 1] + 1) + p))
+          .join('')
+      : paragraphs.join(' ');
+
   return {
-    text: paragraphs.join(mode === MODES.PARAGRAPH ? '\n\n' : ' '),
+    text,
     paragraphCount: paragraphs.length,
   };
 }

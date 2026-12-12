@@ -38,8 +38,24 @@ for (const [name, sp] of Object.entries(SPACES)) {
   });
 }
 
-test('연속된 빈 줄은 문단 사이 빈 줄 하나로', () => {
-  assert.equal(para('가\n\n\n \n\t\n나'), '가\n\n나');
+for (const count of [1, 2, 3]) {
+  for (const [name, br] of Object.entries({ LF: '\n', CRLF: '\r\n', CR: '\r' })) {
+    test(`${name}: 빈 줄 ${count}개 유지`, () => {
+      const input = `가${br.repeat(count + 1)}나`;
+      assert.equal(para(input), `가${'\n'.repeat(count + 1)}나`);
+      assert.equal(single(input), '가 나');
+    });
+  }
+}
+
+test('공백만 있는 줄도 빈 줄로 세고, 결과에서는 완전히 빈 줄', () => {
+  assert.equal(para('가  \r\n \t\r\n\u00a0\r\n\u3000\r\n  나'), '가\n\n\n\n나');
+});
+
+test('문단 사이마다 빈 줄 개수가 달라도 각각 유지, 문단 안은 잇기', () => {
+  const input = '\n\n가\n나\n\n\n다\n\n라\n마\n\n\n\n바\n\n\n';
+  assert.equal(para(input), '가 나\n\n\n다\n\n라 마\n\n\n\n바');
+  assert.equal(single(input), '가 나 다 라 마 바');
 });
 
 test('전체 앞뒤의 공백과 빈 줄 제거', () => {
